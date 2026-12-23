@@ -1,7 +1,5 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
 Ultralytics-maintained fork of OpenAI's [CLIP](https://github.com/openai/CLIP) (AGPL-3.0), a neural network trained on image-text pairs that predicts the most relevant caption for an image without task-specific training. The repository ships the small `clip` inference package, the pretrained-checkpoint loader, and the notebooks and model card that document zero-shot use.
 
 ## Core Principles (CRITICAL)
@@ -32,12 +30,12 @@ After opening a PR:
 
 ```bash
 uv pip install -e ".[dev]"                                            # install package + pytest (never bare pip install)
-uv run pytest                                                         # run all tests exactly as CI does (no coverage step in CI)
+pytest                                                                # run all tests exactly as CI does (no coverage step in CI)
 uv run pytest "tests/test_consistency.py::test_consistency[ViT-B/32]" # run one parametrized case
 uvx codespell                                                         # spelling check; config in [tool.codespell] in pyproject.toml
 ```
 
-- CI (`.github/workflows/ci.yml`) runs on push/PR to `main` and daily at 03:00 UTC, on a matrix of Python {3.9, 3.13} × PyTorch {2.5.0, 2.8.0} using CPU wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`), and retries `uv run pytest` up to 2 times via `ultralytics/actions/retry`.
+- CI (`.github/workflows/ci.yml`) runs on push/PR to `main` and daily at 03:00 UTC, on a matrix of Python {3.9, 3.13} × PyTorch {2.5.0, 2.8.0} using CPU wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`), and retries `pytest` up to 2 times via `ultralytics/actions/retry`.
 - `pyproject.toml` declares `requires-python = ">=3.7"`, but Python 3.9 is the tested floor.
 - There is no local Ruff/format config: Python (Ruff + docformatter), Prettier, and codespell formatting are auto-applied to PR branches by Ultralytics Actions (`.github/workflows/format.yml`) — pull its commits rather than hand-formatting.
 
