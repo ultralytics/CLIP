@@ -2,7 +2,7 @@
 
 [build-system]
 # Define the build system requirements for the project
-requires = ["setuptools>=70", "wheel"]
+requires = ["setuptools>=70.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -14,7 +14,7 @@ description = "Contrastive Language-Image Pre-Training model by OpenAI"
 authors = [
     {name = "OpenAI"}
 ]
-requires-python = ">=3.7"
+requires-python = ">=3.8"
 # Core dependencies needed for CLIP functionality
 dependencies = [
     "ftfy",      # Text preprocessing library for fixing Unicode errors
@@ -30,7 +30,7 @@ dev = ["pytest"]  # Testing framework for Python
 
 [tool.setuptools]
 # Module and package configuration
-packages = {find = {exclude = ["tests*"]}}  # Auto-discover packages but exclude tests
+packages = {find = {include = ["clip*"]}}  # Discover only the clip package
 include-package-data = true  # Include non-Python files specified in MANIFEST.in
 
 [tool.codespell]

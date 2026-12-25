@@ -36,7 +36,7 @@ uvx codespell                                                         # spelling
 ```
 
 - CI (`.github/workflows/ci.yml`) runs on push/PR to `main` and daily at 03:00 UTC, on a matrix of Python {3.9, 3.13} × PyTorch {2.5.0, 2.8.0} using CPU wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`), and retries `pytest` up to 2 times via `ultralytics/actions/retry`.
-- `pyproject.toml` declares `requires-python = ">=3.7"`, but Python 3.9 is the tested floor.
+- `pyproject.toml` declares `requires-python = ">=3.8"`, with Python 3.9 as the tested floor.
 - There is no local Ruff/format config: Python (Ruff + docformatter), Prettier, and codespell formatting are auto-applied to PR branches by Ultralytics Actions (`.github/workflows/format.yml`) — pull its commits rather than hand-formatting.
 
 ## Architecture
