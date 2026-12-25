@@ -14,7 +14,7 @@ description = "Contrastive Language-Image Pre-Training model by OpenAI"
 authors = [
     {name = "OpenAI"}
 ]
-requires-python = ">=3.7"
+requires-python = ">=3.8"
 # Core dependencies needed for CLIP functionality
 dependencies = [
     "ftfy",      # Text preprocessing library for fixing Unicode errors
