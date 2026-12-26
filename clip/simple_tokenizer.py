@@ -12,7 +12,8 @@ from functools import lru_cache
 import torch
 
 # Straight quotes for curly ones, and plain characters for Latin ligatures and full-width or half-width forms
-_PLAIN = {c: unicodedata.normalize("NFKC", chr(c)) for c in (*range(0xFB00, 0xFB07), 0x3000, *range(0xFF01, 0xFFF0))}
+_LIGATURES = (0x132, 0x133, *range(0x1C4, 0x1CD), *range(0x1F1, 0x1F4), *range(0xFB00, 0xFB07))
+_PLAIN = {c: unicodedata.normalize("NFKC", chr(c)) for c in (*_LIGATURES, 0x3000, *range(0xFF01, 0xFFF0))}
 _PLAIN.update({ord(c): "'" for c in "\u02bc\u2018\u2019\u201a\u201b"})
 _PLAIN.update({ord(c): '"' for c in "\u201c\u201d\u201e\u201f"})
 
