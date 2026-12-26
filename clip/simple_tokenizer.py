@@ -59,12 +59,8 @@ def get_pairs(word):
 
 
 def basic_clean(text):
-    """Clean text by fixing encoding issues and unescaping HTML entities, then stripping extraneous whitespace."""
+    """Clean text by unescaping HTML entities and simplifying characters, then stripping extraneous whitespace."""
     text = html.unescape(html.unescape(text))
-    try:
-        text = text.encode("cp1252").decode("utf-8")  # UTF-8 that was read as Windows-1252, i.e. "cafÃ©"
-    except UnicodeError:
-        pass
     return unicodedata.normalize("NFC", text.translate(_PLAIN)).strip()
 
 
@@ -150,9 +146,9 @@ class SimpleTokenizer:
         """Converts input text to BPE tokens using byte-pair encoding and pre-defined tokenization rules."""
         bpe_tokens = []
         text = whitespace_clean(basic_clean(text)).lower()
-        # Match on a same-length ASCII copy, where "a" stands for any other letter, "0" for a number, "!" for a symbol
+        # Match on a same-length ASCII copy, where "z" stands for any other letter, "0" for a number, "!" for a symbol
         kinds = "".join(
-            c if c.isascii() or c.isspace() else {"L": "a", "N": "0"}.get(unicodedata.category(c)[0], "!") for c in text
+            c if c.isascii() or c.isspace() else {"L": "z", "N": "0"}.get(unicodedata.category(c)[0], "!") for c in text
         )
         for match in self.pat.finditer(kinds):
             token = "".join(self.byte_encoder[b] for b in text[slice(*match.span())].encode("utf-8"))
