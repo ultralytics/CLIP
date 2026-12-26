@@ -17,7 +17,7 @@ CLIP learns visual concepts from natural language supervision. It uses a [Vision
 
 ## 🚀 Usage
 
-To get started with CLIP, install this repository as a Python package. Its dependencies ([PyTorch](https://pytorch.org/get-started/locally/), [TorchVision](https://docs.pytorch.org/vision/stable/index.html), `ftfy`, `regex`, and `tqdm`) are installed automatically:
+To get started with CLIP, install this repository as a Python package. Its dependencies ([PyTorch](https://pytorch.org/get-started/locally/) and [TorchVision](https://docs.pytorch.org/vision/stable/index.html)) are installed automatically:
 
 ```bash
 # Install the CLIP package from GitHub

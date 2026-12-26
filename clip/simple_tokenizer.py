@@ -5,11 +5,17 @@ from __future__ import annotations
 import gzip
 import html
 import os
+import re
+import unicodedata
 from functools import lru_cache
 
-import ftfy
-import regex as re
 import torch
+
+# Straight quotes for curly ones, and plain characters for Latin ligatures and full-width or half-width forms
+_LIGATURES = (0x132, 0x133, *range(0x1C4, 0x1CD), *range(0x1F1, 0x1F4), *range(0xFB00, 0xFB07))
+_PLAIN = {c: unicodedata.normalize("NFKC", chr(c)) for c in (*_LIGATURES, 0x3000, *range(0xFF01, 0xFFF0))}
+_PLAIN.update({ord(c): "'" for c in "\u02bc\u2018\u2019\u201a\u201b"})
+_PLAIN.update({ord(c): '"' for c in "\u201c\u201d\u201e\u201f"})
 
 
 @lru_cache
@@ -53,10 +59,9 @@ def get_pairs(word):
 
 
 def basic_clean(text):
-    """Clean text by fixing encoding issues and unescaping HTML entities, then stripping extraneous whitespace."""
-    text = ftfy.fix_text(text)
+    """Clean text by unescaping HTML entities and simplifying characters, then stripping extraneous whitespace."""
     text = html.unescape(html.unescape(text))
-    return text.strip()
+    return unicodedata.normalize("NFC", text.translate(_PLAIN)).strip()
 
 
 def whitespace_clean(text):
@@ -89,8 +94,7 @@ class SimpleTokenizer:
         self.bpe_ranks = dict(zip(merges, range(len(merges))))
         self.cache = {"<|startoftext|>": "<|startoftext|>", "<|endoftext|>": "<|endoftext|>"}
         self.pat = re.compile(
-            r"""<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+""",
-            re.IGNORECASE,
+            r"""<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[a-z]+|[0-9]|[^\sa-z0-9]+"""
         )
         self.sot_token_id = self.encoder["<|startoftext|>"]
         self.eot_token_id = self.encoder["<|endoftext|>"]
@@ -142,8 +146,12 @@ class SimpleTokenizer:
         """Converts input text to BPE tokens using byte-pair encoding and pre-defined tokenization rules."""
         bpe_tokens = []
         text = whitespace_clean(basic_clean(text)).lower()
-        for token in re.findall(self.pat, text):
-            token = "".join(self.byte_encoder[b] for b in token.encode("utf-8"))
+        # Match on a same-length ASCII copy, where "z" stands for any other letter, "0" for a number, "!" for a symbol
+        kinds = "".join(
+            c if c.isascii() or c.isspace() else {"L": "z", "N": "0"}.get(unicodedata.category(c)[0], "!") for c in text
+        )
+        for match in self.pat.finditer(kinds):
+            token = "".join(self.byte_encoder[b] for b in text[slice(*match.span())].encode("utf-8"))
             bpe_tokens.extend(self.encoder[bpe_token] for bpe_token in self.bpe(token).split(" "))
         return bpe_tokens
 
