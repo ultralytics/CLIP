@@ -7,7 +7,7 @@ from clip.clip import available_models as _available_models
 from clip.clip import load as _load
 from clip.clip import tokenize as _tokenize
 
-dependencies = ["torch", "torchvision", "ftfy", "regex", "tqdm"]
+dependencies = ["torch", "torchvision"]
 
 # For compatibility (cannot include special characters in function name)
 model_functions = {model: re.sub(f"[{string.punctuation}]", "_", model) for model in _available_models()}
